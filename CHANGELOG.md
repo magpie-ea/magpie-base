@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.6.10] - 2026-12-28
+
+### Fixed
+
+ - fix: Retry data submissions up to 3 times
+
 ## [3.6.9] - 2025-06-18
 
 ### Fixed
