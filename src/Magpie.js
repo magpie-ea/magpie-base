@@ -412,7 +412,7 @@ export default class Magpie extends EventEmitter {
    * @memberOf Magpie
    * @returns {Promise<void>}
    */
-  submit() {
+  async submit() {
     if (!this.submissionUrl) {
       throw new Error('No submission URL set');
     }
@@ -420,7 +420,19 @@ export default class Magpie extends EventEmitter {
     if (!this.validateSubmission(data)) {
       throw new Error('Submission failed validation');
     }
-    return this.submitResults(this.submissionUrl, data);
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await this.submitResults(this.submissionUrl, data);
+      } catch (e) {
+        console.error('Submission failed:', e);
+        if (i < 2) {
+          await this.timeout(1000 * 2 ** i);
+          console.log('Retrying...');
+        } else {
+          throw e;
+        }
+      }
+    }
   }
 
   /**
@@ -429,11 +441,27 @@ export default class Magpie extends EventEmitter {
    * @memberOf Magpie
    * @returns {Promise<void>}
    */
-  submitIntermediateResults() {
+   async submitIntermediateResults() {
     if (!this.submissionUrl) {
       throw new Error('No submission URL set');
     }
-    return this.submitResults(this.submissionUrl, this.getAllData(), true);
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await this.submitResults(this.submissionUrl, this.getAllData(), true);
+      } catch (e) {
+        console.error('Submission failed:', e);
+        if (i < 2) {
+          await this.timeout(1000 * 2**i)
+          console.log('Retrying...');
+        } else {
+          throw e;
+        }
+      }
+    }
+  }
+
+  async timeout(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   async submitResults(submissionURL, data, intermediate) {
@@ -453,6 +481,7 @@ export default class Magpie extends EventEmitter {
             })
             .receive('ok', resolve)
             .receive('error', reject)
+            .receive('timeout', () => reject(new Error('Submission timed out')))
         );
       } catch (e) {
         if (intermediate) {
