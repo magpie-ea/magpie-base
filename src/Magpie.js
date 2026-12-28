@@ -441,17 +441,21 @@ export default class Magpie extends EventEmitter {
    * @memberOf Magpie
    * @returns {Promise<void>}
    */
-   async submitIntermediateResults() {
+  async submitIntermediateResults() {
     if (!this.submissionUrl) {
       throw new Error('No submission URL set');
     }
     for (let i = 0; i < 3; i++) {
       try {
-        return await this.submitResults(this.submissionUrl, this.getAllData(), true);
+        return await this.submitResults(
+          this.submissionUrl,
+          this.getAllData(),
+          true
+        );
       } catch (e) {
         console.error('Submission failed:', e);
         if (i < 2) {
-          await this.timeout(1000 * 2**i)
+          await this.timeout(1000 * 2 ** i);
           console.log('Retrying...');
         } else {
           throw e;
